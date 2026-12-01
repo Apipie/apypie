@@ -5,7 +5,7 @@ opinionated helpers to use Apypie with Foreman
 """
 import time
 
-from typing import cast, Optional, Set, Tuple
+from typing import cast, Optional, Set, Tuple, List
 
 from apypie.api import Api
 
@@ -118,6 +118,16 @@ class ForemanApi(Api):
             raise ForemanApiException(msg=msg)
         return task
 
+    def wait_for_tasks(self, search: str, ignore_errors: bool = False) -> List:
+        """
+        Wait for all foreman-tasks tasks, matching the search string.
+        """
+        tasks = self.list('foreman_tasks', search=search)
+        result = []
+        for task in tasks:
+            result.append(self.wait_for_task(task, ignore_errors))
+        return result
+
     def show(self, resource: str, resource_id: int, params: Optional[dict] = None) -> Optional[dict]:
         """
         Execute the ``show`` action on an entity.
@@ -133,7 +143,7 @@ class ForemanApi(Api):
             payload.update(params)
         return self.resource_action(resource, 'show', payload)
 
-    def list(self, resource: str, search: Optional[str] = None, params: Optional[dict] = None) -> list:
+    def list(self, resource: str, search: Optional[str] = None, params: Optional[dict] = None) -> List:
         """
         Execute the ``index`` action on an resource.
 

@@ -128,6 +128,16 @@ def test_wait_for_task_timeout(lunaapi, requests_mock):
     assert "Timeout waiting for Task 1" in str(excinfo.value)
 
 
+def test_wait_for_tasks(lunaapi, requests_mock):
+    running_tasks = {'results': [{'id': 1, 'state': 'running'}, {'id': 2, 'state': 'running'}]}
+    stopped_task1 = {'id': 1, 'state': 'stopped', 'result': 'success'}
+    stopped_task2 = {'id': 2, 'state': 'stopped', 'result': 'success'}
+    requests_mock.get('https://api.example.com/foreman_tasks/api/tasks', json=running_tasks)
+    requests_mock.get('https://api.example.com/foreman_tasks/api/tasks/1', json=stopped_task1)
+    requests_mock.get('https://api.example.com/foreman_tasks/api/tasks/2', json=stopped_task2)
+    lunaapi.wait_for_tasks('state=running')
+
+
 def test_show(foremanapi, requests_mock):
     requests_mock.get('https://api.example.com/api/organizations/1', json={'id': 1})
     org = foremanapi.show('organizations', 1)
